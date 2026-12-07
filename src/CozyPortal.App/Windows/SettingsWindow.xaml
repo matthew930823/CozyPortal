@@ -1,0 +1,106 @@
+<Window x:Class="CozyPortal.App.Windows.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CozyPortal 設定"
+        Width="528"
+        Height="735"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#F8F3EA"
+        Foreground="#443327">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="CozyPortal 設定" FontSize="20" FontWeight="Bold" Foreground="#443327" Margin="0,0,0,4" />
+            <TextBlock Text="調整快捷鍵手勢、房間光影、音效、自訂皮膚與資料夾對應" FontSize="12" Foreground="#867160" Margin="0,0,0,16" />
+
+            <!-- Hotkey & Theme -->
+            <Border Background="#FFFDF9" CornerRadius="14" Padding="15" Margin="0,0,0,12" BorderBrush="#E4D7C5" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="手勢與房間氛圍" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,10" />
+
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="輪盤觸發按鍵：" VerticalAlignment="Center" Width="125" />
+                        <ComboBox x:Name="HotkeyCombo" Padding="6,4">
+                            <ComboBoxItem Content="Alt + Space（推薦：短按定住 / 長按快甩）" Tag="AltSpace" />
+                            <ComboBoxItem Content="Ctrl + Alt（短按定住 / 長按快甩）" Tag="CtrlAlt" />
+                            <ComboBoxItem Content="滑鼠中鍵（短按定住 / 長按快甩）" Tag="MiddleMouse" />
+                            <ComboBoxItem Content="滑鼠側鍵 XButton1" Tag="XButton1" />
+                        </ComboBox>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="房間光影模式：" VerticalAlignment="Center" Width="125" />
+                        <ComboBox x:Name="ThemeCombo" Padding="6,4">
+                            <ComboBoxItem Content="Day（暖白晝水粉陽光）" Tag="Day" />
+                            <ComboBoxItem Content="Sunset（黃昏橘金）" Tag="Sunset" />
+                            <ComboBoxItem Content="Night（深夜檯燈與窗簾燈串）" Tag="Night" />
+                            <ComboBoxItem Content="Auto（隨系統時間自動切換）" Tag="Auto" />
+                        </ComboBox>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="Windows 工作列：" VerticalAlignment="Center" Width="125" />
+                        <ComboBox x:Name="TaskbarCombo" Padding="6,4">
+                            <ComboBoxItem Content="Normal（保留原本 Windows 工作列）" Tag="Normal" />
+                            <ComboBoxItem Content="AutoHide（自動隱藏，滑到底部才彈出）" Tag="AutoHide" />
+                            <ComboBoxItem Content="Hidden（徹底消除工作列，結束自動還原）" Tag="Hidden" />
+                        </ComboBox>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="房間外觀皮膚：" VerticalAlignment="Center" Width="125" />
+                        <Button Content="開啟皮膚目錄" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,4" Click="OpenSkins_Click" />
+                        <ComboBox x:Name="SkinCombo" DisplayMemberPath="Name" SelectedValuePath="Id" Padding="6,4" />
+                    </DockPanel>
+
+                    <CheckBox x:Name="DockCheck" Content="顯示房間底部「奶油磨砂 App Dock」（釘選常用應用程式）" Margin="0,6,0,4" />
+                    <CheckBox x:Name="ReplaceWinKeyCheck" Content="按 Windows 鍵改開啟 CozyPortal 專屬開始選單（保留 Win 組合鍵）" Margin="0,2,0,4" />
+                    <CheckBox x:Name="ShakeCheck" Content="啟用「拖檔輕晃召喚（Shake-to-Summon）」4 瓣投遞盤" Margin="0,2,0,4" />
+                    <CheckBox x:Name="SoundCheck" Content="啟用療癒互動音效（書本、圖釘、揉紙團）" Margin="0,2,0,4" />
+                    <CheckBox x:Name="RainCheck" Content="啟用窗外微雨白噪音" Margin="0,2,0,4" />
+                    <CheckBox x:Name="AutoStartCheck" Content="隨 Windows 開機自動啟動" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Bound Folders -->
+            <Border Background="#FFFDF9" CornerRadius="14" Padding="15" Margin="0,0,0,12" BorderBrush="#E4D7C5" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="家具對應本機資料夾" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,10" />
+
+                    <TextBlock Text="Bookshelf（書櫃）" FontSize="11.5" Foreground="#7A6554" Margin="0,0,0,3" />
+                    <DockPanel Margin="0,0,0,8">
+                        <Button Content="選擇..." DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,4" Click="BrowseBookshelf_Click" />
+                        <TextBox x:Name="BookshelfPathBox" Padding="6,4" />
+                    </DockPanel>
+
+                    <TextBlock Text="Corkboard（軟木塞公告欄）" FontSize="11.5" Foreground="#7A6554" Margin="0,0,0,3" />
+                    <DockPanel Margin="0,0,0,8">
+                        <Button Content="選擇..." DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,4" Click="BrowseCorkboard_Click" />
+                        <TextBox x:Name="CorkboardPathBox" Padding="6,4" />
+                    </DockPanel>
+
+                    <TextBlock Text="Inbox（收件匣托盤）" FontSize="11.5" Foreground="#7A6554" Margin="0,0,0,3" />
+                    <DockPanel>
+                        <Button Content="選擇..." DockPanel.Dock="Right" Margin="6,0,0,0" Padding="10,4" Click="BrowseInbox_Click" />
+                        <TextBox x:Name="InboxPathBox" Padding="6,4" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Utilities & Save -->
+            <DockPanel LastChildFill="False" Margin="0,4,0,0">
+                <Button Content="切換原生桌面圖示" Padding="12,7" Click="ToggleDesktopIcons_Click" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="取消" Padding="14,7" Margin="0,0,8,0" Click="Cancel_Click" />
+                    <Button Content="儲存套用"
+                            Padding="18,7"
+                            Background="#C6744A"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontWeight="Bold"
+                            Click="Save_Click" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

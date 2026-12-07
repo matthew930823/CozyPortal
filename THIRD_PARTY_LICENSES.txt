@@ -1,0 +1,25 @@
+Third-Party Open-Source Software Notices
+========================================
+
+CozyPortal uses the following third-party open-source libraries and SDKs:
+
+1. .NET Runtime & WPF (Windows Presentation Foundation)
+   - License: MIT License
+   - Website: https://github.com/dotnet/runtime
+   - Website: https://github.com/dotnet/wpf
+
+2. Microsoft.Web.WebView2 SDK
+   - License: BSD 3-Clause License
+   - Website: https://developer.microsoft.com/en-us/microsoft-edge/webview2/
+
+3. React & ReactDOM
+   - License: MIT License
+   - Website: https://react.dev/
+
+4. Vite & TypeScript
+   - License: MIT License / Apache-2.0 License
+   - Website: https://vite.dev/
+
+5. xUnit.net (Unit Testing)
+   - License: Apache-2.0 License
+   - Website: https://xunit.net/

@@ -1,0 +1,23 @@
+# .NET Build Outputs
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+
+# Frontend Dependencies & Generated Web Assets
+src/CozyPortal.RoomUI/node_modules/
+src/CozyPortal.RoomUI/dist/
+src/CozyPortal.App/wwwroot/
+
+# Local Release Bundles & Archives
+release/
+*.zip
+
+# Logs & OS Metadata
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

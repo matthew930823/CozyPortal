@@ -1,0 +1,1623 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink: #4a3a2d;
+  --ink-soft: #7b6656;
+  --pill-bg: rgba(32, 26, 22, 0.86);
+  --pill-text: #fdf7ee;
+  --pill-accent: #f3c68f;
+  --hud-bg: rgba(252, 247, 238, 0.92);
+  --hud-border: rgba(94, 72, 54, 0.24);
+  --hud-text: #473629;
+  --drawer-bg: rgba(253, 249, 242, 0.97);
+  --drawer-border: rgba(114, 88, 66, 0.24);
+  --accent: #c9784e;
+}
+
+[data-theme='Night'] {
+  --hud-bg: rgba(32, 28, 36, 0.92);
+  --hud-border: rgba(244, 198, 138, 0.28);
+  --hud-text: #f6ead9;
+  --drawer-bg: rgba(30, 26, 34, 0.97);
+  --drawer-border: rgba(244, 198, 138, 0.24);
+  --accent: #e8a768;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  background: #f4ecde;
+}
+
+.room-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4ecde;
+}
+
+/* Aspect-locked 1376x768 stage so EVERY interactive element stays 1:1 pixel-aligned with the artwork */
+.room-stage {
+  position: relative;
+  aspect-ratio: 1376 / 768;
+  min-width: 100vw;
+  min-height: 100vh;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.art-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  transition: opacity 0.85s ease, filter 0.85s ease;
+}
+
+.art-day {
+  z-index: 1;
+}
+
+[data-theme='Sunset'] .art-day {
+  filter: sepia(0.24) saturate(1.18) brightness(0.95) hue-rotate(-8deg);
+}
+
+.art-night {
+  z-index: 2;
+  opacity: 0;
+}
+
+[data-theme='Sunset'] .art-night {
+  opacity: 0.24;
+}
+
+[data-theme='Night'] .art-night {
+  opacity: 1;
+}
+
+/* Subtle organic paper grain overlay for authentic hand-painted unity */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(74, 58, 45, 0.7) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Rain effect subtly inside the painted window panes */
+.window-rain-layer {
+  position: absolute;
+  left: 35.4%;
+  top: 12.2%;
+  width: 14.6%;
+  height: 33.8%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.rain-streak {
+  position: absolute;
+  top: -22px;
+  width: 1.4px;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(215, 232, 250, 0), rgba(215, 232, 250, 0.75));
+  transform: rotate(11deg);
+  animation: rainFall 0.85s linear infinite;
+}
+
+@keyframes rainFall {
+  0% { transform: translate(0, 0) rotate(11deg); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate(-26px, 280px) rotate(11deg); opacity: 0; }
+}
+
+/* Interactive Drop Zones aligned over illustrated furniture (CSS paint-contained for zero full-screen repaint) */
+.drop-zone {
+  position: absolute;
+  z-index: 10;
+  border-radius: 10px;
+  contain: layout style;
+  transition: box-shadow 0.16s ease, background 0.16s ease;
+}
+
+/* When user drags ANY file onto the room, softly illuminate all 4 furniture targets! */
+.room-root.global-dragging .drop-zone {
+  box-shadow: inset 0 0 0 2px rgba(212, 134, 82, 0.55);
+  background: rgba(255, 243, 224, 0.14);
+}
+
+.drop-zone.drag-active {
+  box-shadow:
+    inset 0 0 0 2.5px rgba(212, 134, 82, 0.95),
+    0 0 22px rgba(244, 184, 118, 0.45) !important;
+  background: rgba(255, 240, 214, 0.24) !important;
+}
+
+/* Crisp dark frosted tooltip pills */
+.zone-pill {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translate(-50%, -100%) scale(0.95);
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(24, 16, 10, 0.25);
+  border: 1px solid rgba(255, 248, 236, 0.14);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 45;
+}
+
+.drop-zone:hover .zone-pill,
+.drop-zone.drag-active .zone-pill,
+.room-root.global-dragging .zone-pill,
+.drop-zone.fx-pulse .zone-pill {
+  opacity: 1;
+  transform: translate(-50%, -108%) scale(1);
+}
+
+.zone-pill strong {
+  color: var(--pill-accent);
+  font-weight: 700;
+}
+
+/* ==================== 1. BOOKSHELF OVERLAY (Exact 4 Shelf Bays) ==================== */
+.bookshelf-zone {
+  left: 4.5%;
+  top: 17.8%;
+  width: 25.0%;
+  height: 67.2%;
+  cursor: pointer;
+}
+
+.shelf-bay {
+  position: absolute;
+  left: 5.5%;
+  width: 85%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3.5px;
+  padding: 0 6px 2px 6px;
+}
+
+.shelf-bay-0 { top: 6.2%; height: 19.6%; width: 73%; }
+.shelf-bay-1 { top: 27.6%; height: 19.0%; width: 70%; }
+.shelf-bay-2 { top: 49.4%; height: 19.2%; width: 86%; }
+.shelf-bay-3 { top: 71.2%; height: 19.2%; width: 86%; }
+
+.hand-book {
+  position: relative;
+  width: 23px;
+  min-width: 19px;
+  border-radius: 3px 3px 1px 1px;
+  border: 1.5px solid var(--ink);
+  cursor: grab;
+  -webkit-user-drag: element;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset -3px 0 0 rgba(40, 26, 16, 0.16),
+    inset 2px 0 0 rgba(255, 250, 240, 0.24),
+    2px 2px 4px rgba(56, 40, 26, 0.18);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, opacity 0.15s ease;
+  overflow: visible;
+}
+
+.hand-book:active {
+  cursor: grabbing;
+}
+
+.hand-book.is-dragging {
+  opacity: 0.38;
+  transform: scale(0.95) !important;
+}
+
+.hand-book.drop-before::after,
+.hand-book.drop-after::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -2px;
+  width: 3px;
+  border-radius: 3px;
+  background: #e59352;
+  box-shadow: 0 0 8px rgba(229, 147, 82, 0.9);
+  pointer-events: none;
+}
+
+.hand-book.drop-before::after { left: -5px; }
+.hand-book.drop-after::after { right: -5px; }
+
+.room-root.book-reordering .shelf-bay {
+  border-radius: 6px;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.shelf-bay.bay-drop-target {
+  background: rgba(244, 192, 128, 0.22);
+  box-shadow: inset 0 -3px 0 rgba(212, 134, 82, 0.85);
+}
+
+[data-theme='Night'] .hand-book {
+  filter: brightness(0.82) saturate(0.92);
+}
+
+.hand-book:hover {
+  transform: translateY(-7px) scale(1.04) !important;
+  box-shadow: 0 8px 14px rgba(40, 26, 16, 0.3);
+  z-index: 18;
+}
+
+.hand-book::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 2px;
+  right: 2px;
+  height: 1.5px;
+  background: rgba(255, 248, 236, 0.55);
+}
+
+.hand-book-title {
+  writing-mode: vertical-rl;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 251, 244, 0.95);
+  max-height: 82%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(40, 24, 14, 0.35);
+}
+
+.shelf-overflow-pill {
+  margin-left: auto;
+  align-self: center;
+  background: #fdf8ef;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(45, 30, 18, 0.16);
+}
+
+/* ==================== 2. CORKBOARD OVERLAY (Exact Inner Oak Frame) ==================== */
+.corkboard-zone {
+  left: 57.6%;
+  top: 17.2%;
+  width: 20.8%;
+  height: 26.2%;
+  padding: 1.3% 1.1%;
+  cursor: pointer;
+}
+
+.cork-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 6px;
+}
+
+.hand-sticky {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  background: #fff19e;
+  border: 1.2px solid rgba(98, 76, 36, 0.42);
+  padding: 12px 6px 6px 6px;
+  box-shadow: 2px 4px 8px rgba(64, 42, 18, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-size: 10.5px;
+  color: #4f3a18;
+  line-height: 1.22;
+  cursor: text;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sticky-text-body {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.sticky-actions {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  right: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+
+.hand-sticky:hover .sticky-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sticky-color-btn {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(74, 56, 32, 0.65);
+  background: conic-gradient(#ffd6ba, #cde9d6, #d1e9fa, #e4d6f6, #fff19e);
+  padding: 0;
+  cursor: pointer;
+}
+
+.sticky-del-btn {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(74, 52, 34, 0.16);
+  color: #4f3a18;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sticky-del-btn:hover {
+  background: #d45848;
+  color: #fff;
+}
+
+.cork-add-note-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid rgba(255, 248, 236, 0.2);
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.16s ease, transform 0.16s ease, background 0.14s ease;
+  z-index: 25;
+}
+
+.corkboard-zone:hover .cork-add-note-btn {
+  opacity: 0.94;
+  transform: translateY(0);
+}
+
+.cork-add-note-btn:hover {
+  opacity: 1;
+  background: var(--accent);
+  color: #fff;
+}
+
+[data-theme='Night'] .hand-sticky {
+  filter: brightness(0.82);
+}
+
+.hand-sticky:hover {
+  transform: rotate(0deg) scale(1.07);
+}
+
+.sticky-editor {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 10.5px;
+  color: #543e18;
+  text-align: center;
+}
+
+.hand-polaroid {
+  position: relative;
+  width: 66px;
+  height: 76px;
+  background: #fffdf8;
+  border: 1.2px solid rgba(84, 64, 46, 0.35);
+  padding: 4px 4px 15px 4px;
+  border-radius: 2px;
+  box-shadow: 2px 5px 10px rgba(48, 30, 14, 0.26);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+[data-theme='Night'] .hand-polaroid {
+  filter: brightness(0.85);
+}
+
+.hand-polaroid:hover {
+  transform: rotate(0deg) scale(1.15) !important;
+  box-shadow: 4px 10px 18px rgba(34, 20, 8, 0.34);
+  z-index: 22;
+}
+
+.polaroid-pin {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.2px solid var(--ink);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+}
+
+.polaroid-img {
+  width: 100%;
+  height: 49px;
+  object-fit: cover;
+  border-radius: 1px;
+  background: #ece2d4;
+}
+
+.polaroid-doc {
+  width: 100%;
+  height: 49px;
+  border-radius: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fffdf8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.polaroid-label {
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 600;
+  color: #5b483a;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================== 3. HAND-INKED WALL CLOCK & CALENDAR ==================== */
+.wall-right-widgets {
+  position: absolute;
+  left: 83.2%;
+  top: 17.6%;
+  width: 10.6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  z-index: 9;
+}
+
+[data-theme='Night'] .wall-right-widgets {
+  filter: brightness(0.82) saturate(0.92);
+}
+
+.hand-clock {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #fffcf5;
+  border: 5px solid #c69a6b;
+  box-shadow:
+    0 0 0 1.6px var(--ink),
+    inset 0 0 0 1.2px rgba(74, 58, 45, 0.35),
+    3px 6px 12px rgba(64, 44, 24, 0.16);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.hand-clock:hover {
+  transform: scale(1.06);
+}
+
+.clock-anchor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.clock-time-popover {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 196px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--drawer-bg);
+  color: var(--hud-text);
+  border: 1.4px solid var(--drawer-border);
+  box-shadow: 0 14px 32px rgba(28, 18, 12, 0.24);
+  text-align: center;
+  z-index: 60;
+  animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translate(6px, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1); }
+}
+
+.clock-digital-time {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', monospace;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-full-date {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.clock-pomodoro-btn {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid var(--drawer-border);
+  background: rgba(201, 120, 78, 0.14);
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.clock-pomodoro-btn:hover {
+  background: rgba(201, 120, 78, 0.26);
+}
+
+.pomodoro-chip {
+  margin-top: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hand-calendar {
+  width: 78px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fffdf7;
+  border: 1.6px solid var(--ink);
+  box-shadow: 3px 6px 12px rgba(64, 44, 24, 0.15);
+  text-align: center;
+}
+
+.cal-top {
+  background: #cf6e56;
+  color: #fffaf2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 2px;
+  border-bottom: 1.4px solid var(--ink);
+}
+
+.cal-num {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.12;
+  padding-top: 3px;
+}
+
+.cal-dayname {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+  padding-bottom: 6px;
+}
+
+/* ==================== 4. DESK LAMP, COFFEE MUG, INBOX & CAT ==================== */
+.lamp-hitbox {
+  position: absolute;
+  left: 35.4%;
+  top: 36.4%;
+  width: 8.2%;
+  height: 21.2%;
+  cursor: pointer;
+  z-index: 11;
+}
+
+.lamp-hitbox:hover .zone-pill {
+  opacity: 1;
+  transform: translate(-50%, -105%) scale(1);
+}
+
+.cat-hitbox {
+  position: absolute;
+  left: 28.8%;
+  top: 84.5%;
+  width: 10.4%;
+  height: 10.2%;
+  cursor: pointer;
+  z-index: 12;
+}
+
+.cat-heart {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  font-size: 16px;
+  color: #dc6d6d;
+  pointer-events: none;
+  animation: heartFloat 1.15s ease-out forwards;
+}
+
+@keyframes heartFloat {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+}
+
+/* Hand-inked Coffee Mug resting on right tabletop */
+.hand-mug {
+  position: absolute;
+  left: 51.6%;
+  top: 50.6%;
+  width: 3.4%;
+  height: 6.8%;
+  z-index: 9;
+  pointer-events: none;
+}
+
+[data-theme='Night'] .hand-mug {
+  filter: brightness(0.9);
+}
+
+.steam-wisp {
+  fill: none;
+  stroke: rgba(185, 168, 150, 0.72);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  animation: steamUp 3s ease-in-out infinite;
+}
+
+[data-theme='Night'] .steam-wisp {
+  stroke: rgba(255, 240, 214, 0.7);
+}
+
+.steam-wisp:nth-child(2) {
+  animation-delay: 1s;
+}
+
+@keyframes steamUp {
+  0% { opacity: 0; transform: translateY(5px); }
+  45% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Inbox Tray resting directly on right oak desktop */
+.inbox-zone {
+  left: 56.4%;
+  top: 48.2%;
+  width: 11.4%;
+  height: 9.6%;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+[data-theme='Night'] .inbox-zone {
+  filter: brightness(0.86);
+}
+
+.inbox-stack {
+  width: 82%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  margin-bottom: -6px;
+  z-index: 1;
+}
+
+.inbox-paper {
+  width: 96%;
+  height: 6px;
+  background: #fffcf4;
+  border: 1.2px solid rgba(74, 58, 45, 0.55);
+  border-radius: 1.5px;
+  margin-top: -2.5px;
+}
+
+.inbox-tray {
+  width: 96%;
+  height: 29px;
+  background: linear-gradient(180deg, #3c3534 0%, #272221 100%);
+  border: 1.6px solid #1e1918;
+  border-radius: 4px 4px 6px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #f9efe2;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  box-shadow: 0 4px 8px rgba(42, 28, 16, 0.24);
+  z-index: 2;
+}
+
+.inbox-badge {
+  background: #cf7a4f;
+  color: #fff;
+  font-size: 9.5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  letter-spacing: 0;
+}
+
+/* ==================== 5. HAND-INKED LAYERED TRASH BIN ==================== */
+.trash-zone {
+  left: 74.6%;
+  top: 69.6%;
+  width: 7.4%;
+  height: 16.4%;
+  cursor: pointer;
+}
+
+[data-theme='Night'] .trash-zone {
+  filter: brightness(0.78);
+}
+
+.trash-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.trash-svg-back,
+.trash-svg-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.trash-svg-back { z-index: 1; }
+.trash-svg-front { z-index: 4; }
+
+.trash-zone.fx-pulse .trash-stage {
+  animation: binHop 0.42s ease 0.34s;
+}
+
+@keyframes binHop {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  60% { transform: rotate(3deg); }
+}
+
+.crumpled-ball {
+  position: absolute;
+  left: 50%;
+  top: -64px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  z-index: 2;
+  pointer-events: none;
+  animation: ballArc 0.66s cubic-bezier(0.32, 0.04, 0.68, 0.96) forwards;
+}
+
+@keyframes ballArc {
+  0% { transform: translate(-42px, -22px) scale(1.1) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  58% { transform: translate(-4px, 26px) scale(0.95) rotate(185deg); opacity: 1; }
+  100% { transform: translate(0, 108px) scale(0.74) rotate(360deg); opacity: 0.9; }
+}
+
+/* Portal arrival sparkle pulse */
+.fx-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+  border: 2px solid rgba(226, 152, 86, 0.9);
+  box-shadow: 0 0 20px rgba(235, 168, 98, 0.55);
+  pointer-events: none;
+  animation: ringOut 0.7s ease-out forwards;
+  z-index: 30;
+}
+
+@keyframes ringOut {
+  0% { opacity: 0.95; transform: scale(0.97); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+/* ==================== IN-ROOM COZY FILE DRAWER ==================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(24, 18, 14, 0.14);
+}
+
+.room-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, 86vw);
+  max-height: 68vh;
+  background: var(--drawer-bg);
+  color: var(--hud-text);
+  border: 1.4px solid var(--drawer-border);
+  border-radius: 18px;
+  box-shadow: 0 22px 48px rgba(28, 18, 12, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 55;
+  animation: drawerIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes drawerIn {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--drawer-border);
+}
+
+.drawer-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.drawer-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.drawer-count {
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+.drawer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  border: 1px solid var(--drawer-border);
+  background: transparent;
+  color: inherit;
+  border-radius: 9px;
+  padding: 5px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background 0.16s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(201, 120, 78, 0.16);
+}
+
+.drawer-search {
+  margin: 10px 16px 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--drawer-border);
+  background: rgba(128, 108, 90, 0.08);
+  color: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.drawer-list {
+  padding: 6px 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.drawer-item:hover {
+  background: rgba(201, 120, 78, 0.13);
+}
+
+.drawer-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(120, 98, 80, 0.14);
+}
+
+.drawer-file-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.drawer-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.drawer-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-sub {
+  font-size: 10.5px;
+  opacity: 0.65;
+}
+
+.drawer-trash-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.45;
+  padding: 5px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.drawer-trash-btn:hover {
+  opacity: 1;
+  background: rgba(205, 86, 72, 0.16);
+  color: #d45848;
+}
+
+.drawer-empty {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  opacity: 0.65;
+}
+
+/* ==================== QUIET TOP-RIGHT HUD (Zero Emoji) ==================== */
+.room-hud {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: 0 6px 18px rgba(34, 24, 16, 0.12);
+  z-index: 40;
+  opacity: 0.56;
+  transition: opacity 0.22s ease;
+}
+
+.room-hud:hover {
+  opacity: 1;
+}
+
+.hud-pill-btn {
+  border: none;
+  background: transparent;
+  color: var(--hud-text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.16s ease;
+}
+
+.hud-pill-btn:hover {
+  background: rgba(201, 120, 78, 0.18);
+}
+
+.hud-pill-btn.active {
+  background: rgba(201, 120, 78, 0.24);
+}
+
+.room-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(20, 14, 10, 0.28);
+  border: 1px solid rgba(255, 248, 236, 0.14);
+  z-index: 65;
+  animation: toastRise 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastRise {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==================== COZY FLOATING APP DOCK ==================== */
+.cozy-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--hud-bg);
+  border: 1.2px solid var(--hud-border);
+  box-shadow: 0 10px 28px rgba(32, 22, 14, 0.18);
+  z-index: 42;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cozy-dock.dock-drag-active {
+  transform: translateX(-50%) scale(1.04);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(201, 120, 78, 0.28), 0 14px 32px rgba(32, 22, 14, 0.24);
+}
+
+.dock-app-btn,
+.dock-add-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 252, 246, 0.45);
+  color: var(--hud-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 5px;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+
+[data-theme='Night'] .dock-app-btn,
+[data-theme='Night'] .dock-add-btn {
+  background: rgba(255, 248, 236, 0.08);
+}
+
+.dock-app-btn:hover,
+.dock-add-btn:hover {
+  transform: translateY(-6px) scale(1.13);
+  background: rgba(255, 252, 246, 0.85);
+}
+
+[data-theme='Night'] .dock-app-btn:hover,
+[data-theme='Night'] .dock-add-btn:hover {
+  background: rgba(255, 248, 236, 0.18);
+}
+
+.dock-icon-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dock-icon-fallback {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--hud-border);
+  margin: 0 2px;
+}
+
+.dock-tooltip {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translate(-50%, -100%) scale(0.92);
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.dock-app-btn:hover .dock-tooltip,
+.dock-add-btn:hover .dock-tooltip,
+.cozy-dock.dock-drag-active .dock-add-btn .dock-tooltip {
+  opacity: 1;
+  transform: translate(-50%, -108%) scale(1);
+}
+
+.picker-app-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pin-state-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--drawer-border);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.9;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pin-state-chip:hover {
+  background: rgba(201, 120, 78, 0.14);
+  border-color: var(--accent);
+}
+
+.pin-state-chip.pinned {
+  background: rgba(201, 120, 78, 0.22);
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.pin-state-chip .chip-label-hover {
+  display: none;
+}
+
+.drawer-item:hover .pin-state-chip.pinned,
+.pin-state-chip.pinned:hover {
+  background: rgba(208, 86, 74, 0.18);
+  border-color: #d45848;
+  color: #d45848;
+}
+
+.drawer-item:hover .pin-state-chip.pinned .chip-label-idle,
+.pin-state-chip.pinned:hover .chip-label-idle {
+  display: none;
+}
+
+.drawer-item:hover .pin-state-chip.pinned .chip-label-hover,
+.pin-state-chip.pinned:hover .chip-label-hover {
+  display: inline;
+}
+
+.dest-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px 2px;
+  flex-wrap: wrap;
+}
+
+.dest-tab-btn {
+  border: 1px solid var(--drawer-border);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.dest-tab-btn:hover {
+  opacity: 1;
+  background: rgba(201, 120, 78, 0.12);
+}
+
+.dest-tab-btn.active {
+  opacity: 1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf8;
+}
+
+.polaroid-app-frame {
+  width: 100%;
+  height: 49px;
+  border-radius: 2px;
+  background: #f4ece0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-app-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+/* Running indicator dots under Dock icons (1 window = dot, 2+ windows = warm pill) */
+.dock-run-indicator {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.dock-run-indicator.multi {
+  width: 14px;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(201, 120, 78, 0.55);
+}
+
+/* Native-Taskbar-style Live Window Preview Popover above Dock */
+.win-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+}
+
+.dock-win-popover {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  max-width: min(860px, 92vw);
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  background: var(--drawer-bg);
+  color: var(--hud-text);
+  border: 1.4px solid var(--drawer-border);
+  box-shadow: 0 20px 48px rgba(24, 16, 10, 0.28);
+  z-index: 56;
+  animation: dockPopUp 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dockPopUp {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.win-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.win-popover-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.win-popover-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.win-popover-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.win-popover-count {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.win-popover-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-new-btn {
+  border: 1px solid var(--accent);
+  background: rgba(201, 120, 78, 0.16);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.win-new-btn:hover {
+  background: var(--accent);
+  color: #fffdf8;
+}
+
+.win-cards-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.win-preview-card {
+  flex: 0 0 184px;
+  width: 184px;
+  border: 1.2px solid var(--drawer-border);
+  background: rgba(128, 108, 90, 0.06);
+  color: inherit;
+  border-radius: 12px;
+  padding: 7px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.win-preview-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(201, 120, 78, 0.12);
+}
+
+.win-thumb-box {
+  width: 100%;
+  height: 102px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(34, 28, 30, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.win-thumb-img.is-icon-fallback {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.win-card-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right-click Dock App mini menu */
+.dock-ctx-menu {
+  position: fixed;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  min-width: 168px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--drawer-bg);
+  color: var(--hud-text);
+  border: 1.3px solid var(--drawer-border);
+  box-shadow: 0 14px 32px rgba(24, 16, 10, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 57;
+  animation: dockPopUp 0.14s ease;
+}
+
+.dock-ctx-title {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.65;
+  padding: 2px 8px 4px;
+  border-bottom: 1px solid var(--drawer-border);
+  margin-bottom: 2px;
+}
+
+.dock-ctx-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dock-ctx-btn:hover {
+  background: rgba(201, 120, 78, 0.16);
+}
+
+.dock-ctx-btn.danger:hover {
+  background: rgba(208, 86, 74, 0.16);
+  color: #d45848;
+}
+
+.dock-ctx-btn.warn:hover {
+  background: rgba(214, 130, 62, 0.18);
+  color: #c66828;
+}
+
+/* Top-right Power Menu Popover */
+.power-popover {
+  position: fixed;
+  top: 56px;
+  right: 18px;
+  min-width: 196px;
+  padding: 9px;
+  border-radius: 15px;
+  background: var(--drawer-bg);
+  color: var(--hud-text);
+  border: 1.3px solid var(--drawer-border);
+  box-shadow: 0 16px 36px rgba(24, 16, 10, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 62;
+  animation: powerDropIn 0.14s ease;
+}
+
+@keyframes powerDropIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.power-confirm-box {
+  padding: 6px 4px 2px;
+}
+
+.power-confirm-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.power-confirm-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.power-cancel-btn,
+.power-exec-btn {
+  flex: 1;
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.power-cancel-btn {
+  border: 1px solid var(--drawer-border);
+  background: transparent;
+  color: inherit;
+}
+
+.power-exec-btn {
+  border: none;
+  background: #c84b3c;
+  color: #fff;
+}
+
+.power-exec-btn:hover {
+  background: #b03c2e;
+}

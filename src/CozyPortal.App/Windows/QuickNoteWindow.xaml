@@ -1,0 +1,59 @@
+<Window x:Class="CozyPortal.App.Windows.QuickNoteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Quick Sticky Note"
+        Width="312"
+        Height="224"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Border Background="#FFF4A6" CornerRadius="14" Padding="14" BorderBrush="#D9B94A" BorderThickness="1.5">
+        <Border.Effect>
+            <DropShadowEffect Color="#281C08" BlurRadius="22" ShadowDepth="6" Opacity="0.32" />
+        </Border.Effect>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="📝 Quick Note → Corkboard" FontWeight="Bold" FontSize="13" Foreground="#5A4318" />
+                <Button Content="✕"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#7A5D28"
+                        Cursor="Hand"
+                        Click="Cancel_Click" />
+            </DockPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Content="更新牆上便利貼"
+                        Padding="10,5"
+                        Margin="0,0,8,0"
+                        Background="#F2D76D"
+                        Foreground="#4E3810"
+                        BorderBrush="#C9A83B"
+                        Cursor="Hand"
+                        Click="UpdateSticky_Click" />
+                <Button Content="釘成新筆記檔"
+                        Padding="10,5"
+                        Background="#D98A5F"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="PinNewFile_Click" />
+            </StackPanel>
+
+            <TextBox x:Name="NoteBox"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Background="#33FFFFFF"
+                     BorderThickness="0"
+                     Padding="8"
+                     FontSize="13"
+                     Foreground="#4A3512" />
+        </DockPanel>
+    </Border>
+</Window>

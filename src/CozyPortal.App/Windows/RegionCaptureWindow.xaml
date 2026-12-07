@@ -1,0 +1,31 @@
+<Window x:Class="CozyPortal.App.Windows.RegionCaptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CozyPortal Region Capture"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="#44000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Cursor="Cross"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseMove="Window_MouseMove"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp">
+    <Canvas x:Name="OverlayCanvas">
+        <Border Canvas.Left="24" Canvas.Top="20"
+                Background="#DD1A1622"
+                CornerRadius="12"
+                Padding="14,7">
+            <TextBlock Text="拖曳框選區域，放開即自動釘上房間軟木塞板（Esc 取消）"
+                       Foreground="#FFF5E6"
+                       FontSize="13"
+                       FontWeight="SemiBold" />
+        </Border>
+        <Rectangle x:Name="SelectionRect"
+                   Stroke="#F4B47A"
+                   StrokeThickness="2"
+                   Fill="#22F4B47A"
+                   Visibility="Collapsed" />
+    </Canvas>
+</Window>

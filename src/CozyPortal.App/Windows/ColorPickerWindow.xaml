@@ -1,0 +1,32 @@
+<Window x:Class="CozyPortal.App.Windows.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CozyPortal Color Picker"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="#01000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Cursor="Cross"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        MouseMove="Window_MouseMove"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseRightButtonDown="Window_MouseRightButtonDown">
+    <Canvas x:Name="PickerCanvas">
+        <Border x:Name="LoupeCard"
+                Background="#EE1D1926"
+                BorderBrush="#F4B47A"
+                BorderThickness="1.5"
+                CornerRadius="12"
+                Padding="10,7"
+                IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="ColorSwatch" Width="22" Height="22" CornerRadius="6" BorderBrush="#FFFFFF" BorderThickness="1" Margin="0,0,9,0" />
+                <StackPanel>
+                    <TextBlock x:Name="HexText" Text="#FFFFFF" Foreground="#FFF6E8" FontWeight="Bold" FontSize="12.5" />
+                    <TextBlock Text="點擊複製色碼 · 右鍵取消" Foreground="#AAA2B8" FontSize="9.5" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Canvas>
+</Window>

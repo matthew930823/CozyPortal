@@ -1,0 +1,47 @@
+<Window x:Class="CozyPortal.App.Windows.PowerMenuWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CozyPortal 電源"
+        Width="310"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Deactivated="Window_Deactivated">
+    <Border Background="#F6FAF4EB" CornerRadius="18" Padding="18" BorderBrush="#D8C7B2" BorderThickness="1.4">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock Text="電源選項" FontSize="15" FontWeight="Bold" Foreground="#443327" VerticalAlignment="Center" />
+                <Button Content="✕"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#867160"
+                        FontSize="13"
+                        Cursor="Hand"
+                        Click="Cancel_Click" />
+            </DockPanel>
+
+            <StackPanel x:Name="MainButtonsPanel">
+                <Button Content="睡眠（Sleep）" Padding="12,9" Margin="0,0,0,7" Background="#FFFDF9" Foreground="#443327" BorderBrush="#E4D7C5" Cursor="Hand" Click="Sleep_Click" />
+                <Button Content="鎖定螢幕（Lock）" Padding="12,9" Margin="0,0,0,7" Background="#FFFDF9" Foreground="#443327" BorderBrush="#E4D7C5" Cursor="Hand" Click="Lock_Click" />
+                <Button Content="重新啟動（Restart）" Padding="12,9" Margin="0,0,0,7" Background="#FFF5EA" Foreground="#B85D2F" BorderBrush="#E7C2A8" FontWeight="SemiBold" Cursor="Hand" Click="RestartAsk_Click" />
+                <Button Content="關機（Shut Down）" Padding="12,9" Background="#FDEEEB" Foreground="#C44536" BorderBrush="#EAB8B0" FontWeight="Bold" Cursor="Hand" Click="ShutdownAsk_Click" />
+            </StackPanel>
+
+            <StackPanel x:Name="ConfirmPanel" Visibility="Collapsed">
+                <TextBlock x:Name="ConfirmLabel" Text="確定要關機嗎？" FontSize="13.5" FontWeight="SemiBold" Foreground="#443327" Margin="0,4,0,14" TextWrapping="Wrap" />
+                <DockPanel>
+                    <Button Content="取消" Padding="14,8" Margin="0,0,8,0" Background="#FFFDF9" Foreground="#443327" BorderBrush="#D8C7B2" Cursor="Hand" Click="BackToMenu_Click" />
+                    <Button x:Name="ConfirmExecBtn" Content="確認執行" Padding="16,8" Background="#C44536" Foreground="White" BorderThickness="0" FontWeight="Bold" Cursor="Hand" Click="ConfirmExec_Click" />
+                </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
